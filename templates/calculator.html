@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="intro" aria-labelledby="page-title">
+    <p class="eyebrow"><span data-i18n-ignore>{{ material.name }}</span> · {{ shape.name }}</p>
+    <h1 id="page-title"><span data-i18n-ignore>{{ material.name }}</span> {{ shape.name }} <span>Weight Calculator</span></h1>
+    <p class="lead">Enter dimensions for one piece, then choose a quantity and output unit.</p>
+</section>
+
+<section class="calculator-card" aria-label="{{ shape.name }} calculator">
+    {% if not is_embed %}
+    <div class="material-picker">
+        <label class="field" for="calculator-material">
+            <span data-i18n-ignore>{{ alloy_family.name }}</span> — <span>choose a specific material</span>
+            <select id="calculator-material" name="material" data-shape-slug="{{ shape.slug }}" aria-describedby="material-picker-help">
+                {% for family_material in family_materials %}
+                <option value="{{ family_material.slug }}"{% if family_material.id == material.id %} selected{% endif %}>{{ family_material.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <span class="field-help" id="material-picker-help">Changing the material keeps this object type and opens its calculator sheet.</span>
+    </div>
+    {% endif %}
+    <form id="calculator-form" data-density="{{ material.density_kg_m3 }}" data-shape="{{ shape.formula_id }}">
+        <div class="field-grid">
+            {% for dimension in dimensions %}
+            <div class="field">
+                <label for="dimension-{{ dimension.id }}">{{ dimension.label }}</label>
+                <div class="input-with-unit">
+                    <input id="dimension-{{ dimension.id }}" name="{{ dimension.id }}" type="number" min="0.000001" step="any" value="{{ dimension.default }}" required inputmode="decimal" data-dimension="{{ dimension.id }}" data-unit="{{ 'm' if dimension.id == 'length' else 'mm' }}" aria-describedby="help-{{ dimension.id }}">
+                    <span class="unit">{{ "m" if dimension.id == "length" else "mm" }}</span>
+                </div>
+                <span class="field-help" id="help-{{ dimension.id }}">{{ dimension.help }}</span>
+            </div>
+            {% endfor %}
+            <label class="field" for="quantity">
+                <span>Quantity</span>
+                <input id="quantity" name="quantity" type="number" min="1" step="1" value="1" required inputmode="numeric" aria-describedby="quantity-help">
+                <span class="field-help" id="quantity-help">Number of identical pieces.</span>
+            </label>
+            <label class="field" for="price-per-kg">
+                <span>Price per kg <span class="optional">(optional)</span></span>
+                <input id="price-per-kg" name="price_per_kg" type="number" min="0" step="any" inputmode="decimal" aria-describedby="price-help">
+                <span class="field-help" id="price-help">Enter a price in your currency; no currency conversion is performed.</span>
+            </label>
+            <label class="field" for="weight-unit">
+                <span>Weight unit</span>
+                <select id="weight-unit" name="weight_unit">
+                    <option value="kg">Kilograms (kg)</option>
+                    <option value="lb">Pounds (lb)</option>
+                </select>
+                <span class="field-help">Cost, if entered, is calculated from kilograms.</span>
+            </label>
+        </div>
+        <label class="remember-choice" for="remember-inputs">
+            <input id="remember-inputs" name="remember_inputs" type="checkbox">
+            <span>Remember these inputs on this device</span>
+        </label>
+        <p class="storage-status" id="remember-inputs-status" role="status" aria-live="polite"></p>
+        <button class="calculate-button" type="submit">Calculate weight</button>
+        <p class="error-message" id="form-error" role="alert"></p>
+    </form>
+
+    <section class="share-tools" id="share-tools" aria-label="Share this calculation" hidden>
+        <label for="share-url">Share link (includes the current inputs and optional price)</label>
+        <input id="share-url" type="url" readonly>
+        <div class="share-buttons">
+            <button type="button" class="secondary-button" id="copy-share-url">Copy link</button>
+            <button type="button" class="secondary-button" id="whatsapp-share">Share via WhatsApp</button>
+        </div>
+        <p id="share-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="results" id="results" aria-labelledby="results-title" aria-live="polite" hidden>
+        <h2 id="results-title">Estimated weight</h2>
+        <div class="result-grid">
+            <div class="result-item">
+                <span class="result-label">Weight per piece</span>
+                <strong id="piece-weight">—</strong>
+            </div>
+            <div class="result-item result-total">
+                <span class="result-label">Total weight</span>
+                <strong id="total-weight">—</strong>
+            </div>
+            <div class="result-item cost-result" id="cost-result" hidden>
+                <span class="result-label">Estimated total cost (entered currency)</span>
+                <strong id="total-cost">—</strong>
+            </div>
+        </div>
+        <p class="formula"><strong>Formula:</strong> {{ shape.formula_text }}</p>
+        <p class="calculation-details" id="calculation-details"></p>
+    </section>
+</section>
+
+<section class="reference-note" aria-labelledby="material-title">
+    <h2 id="material-title">Material and calculation notes</h2>
+    <p>Nominal density used: <strong>{{ "{:,.0f}".format(material.density_kg_m3|int) }} kg/m³</strong> for {{ material.name }}. {{ material.notes }}</p>
+    <p>Density sources:
+        {% for source in sources %}
+        <a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.title }}</a>{% if not loop.last %}; {% endif %}
+        {% endfor %}
+    </p>
+    <p>Material density is a sourced reference value. Check the applicable product specification for design work.</p>
+    <p>{{ shape.notes }} Results are theoretical estimates; actual weight can differ due to tolerances, alloy composition, radii, coatings, and manufacturing variation. This calculator is not an engineering verification.</p>
+    <p><a href="/reference/formulas/{{ shape.slug }}/">See the {{ shape.name|lower }} formula reference</a>.</p>
+</section>
+{% endblock %}

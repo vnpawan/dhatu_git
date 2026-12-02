@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="104" height="90" viewBox="0 0 104 90">
+  <defs>
+    <pattern id="honeycomb" width="104" height="90" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="#c6cbcf" stroke-opacity=".62" stroke-width="1.2">
+        <path d="M0-30 26-15 26 15 0 30-26 15-26-15Z"/>
+        <path d="M52-30 78-15 78 15 52 30 26 15 26-15Z"/>
+        <path d="M26 15 52 30 52 60 26 75 0 60 0 30Z"/>
+        <path d="M78 15 104 30 104 60 78 75 52 60 52 30Z"/>
+      </g>
+    </pattern>
+  </defs>
+  <rect width="104" height="90" fill="url(#honeycomb)"/>
+</svg>

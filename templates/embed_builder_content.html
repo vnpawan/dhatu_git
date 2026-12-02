@@ -1,0 +1,34 @@
+<section class="home-tool-section" id="embed-tools" data-page-section aria-labelledby="embed-section-title">
+    <header class="home-section-heading">
+        <p class="eyebrow">Embed builder</p>
+        <h2 id="embed-section-title">Embed a Weight Calculator</h2>
+        <p>Choose a shape and material, preview the iframe, and copy its HTML code.</p>
+    </header>
+    <section class="embed-builder" aria-label="Calculator embed code builder">
+        <div class="field-grid">
+            <label class="field" for="embed-shape">
+                <span>Shape</span>
+                <select id="embed-shape">{% for shape in shapes %}<option value="{{ shape.id }}">{{ shape.name }}</option>{% endfor %}</select>
+            </label>
+            <label class="field" for="embed-material">
+                <span>Material</span>
+                <select id="embed-material">{% for material in materials %}<option value="{{ material.id }}">{{ material.name }}</option>{% endfor %}</select>
+            </label>
+        </div>
+        <p class="embed-full-link"><a id="embed-full-link" href="{{ first_calculator_url }}">Open the full calculator page</a></p>
+        <div class="embed-preview">
+            <h3>Live preview</h3>
+            <iframe id="embed-preview-frame" src="{{ first_embed_url }}" title="Embedded steel weight calculator preview" loading="lazy"></iframe>
+        </div>
+        <label class="field" for="embed-code">
+            <span>Embed code</span>
+            <textarea id="embed-code" rows="5" readonly></textarea>
+        </label>
+        <button type="button" class="secondary-button" id="copy-embed-code">Copy embed code</button>
+        <p id="embed-status" role="status" aria-live="polite"></p>
+    </section>
+    <p class="privacy-note">The iframe includes a visible link back to its full calculator. The embed page is marked noindex.</p>
+    <p class="home-route-links"><a href="/embed-builder/">Open the standalone embed builder</a></p>
+    <script id="embed-config" type="application/json">{{ embed_config|tojson }}</script>
+    <script defer src="/static/embed_builder.js"></script>
+</section>

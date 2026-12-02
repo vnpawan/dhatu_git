@@ -1,0 +1,68 @@
+<aside class="alloy-review-note" aria-label="Reference data note">
+    <strong>Owner-verified reference data.</strong>
+    <p>Properties depend on standard edition, product form, heat treatment, temper, and test method. These entries are not design allowables or material certificates.</p>
+</aside>
+
+<section class="alloy-picker" aria-labelledby="alloy-picker-title">
+    <h2 id="alloy-picker-title">Open an alloy detail page</h2>
+    <label for="alloy-select">Select a precise alloy or material</label>
+    <select id="alloy-select">
+        <option value="">Choose an alloy…</option>
+        {% for alloy in alloys %}
+        <option value="/alloys/{{ alloy.slug }}/">{{ alloy.name }} — {{ alloy.family }}</option>
+        {% endfor %}
+    </select>
+    <p>Each detail page includes composition, physical and mechanical properties, magnetic/electrical notes, applications, and citations.</p>
+    <p><a href="#alloy-source-references">Jump to all source references</a></p>
+</section>
+
+<section aria-labelledby="alloy-overview-title">
+    <h2 id="alloy-overview-title">Equivalent designation overview</h2>
+    <div class="alloy-filter">
+        <label for="alloy-search">Find by alloy, Indian standard, international designation, or family</label>
+        <input id="alloy-search" type="search" autocomplete="off" placeholder="Try 316, IS 2062, Inconel, magnesium…">
+        <p id="alloy-results-count" class="table-hint" role="status" aria-live="polite" data-i18n-key="Showing all {count} entries." data-i18n-count="{{ alloys|length }}">Showing all {{ alloys|length }} entries.</p>
+    </div>
+    <p class="table-hint">Scroll within the table to compare columns. On smaller screens, swipe horizontally to see the full table.</p>
+    <div class="alloy-table-scroll" role="region" aria-label="Alloy designation overview table; scroll horizontally to see all columns" tabindex="0">
+        <table class="alloy-table">
+            <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Alloy / grade</th>
+                    <th scope="col">Indian designation</th>
+                    <th scope="col">International equivalents / synonyms</th>
+                    <th scope="col">Family</th>
+                    <th scope="col">Refs.</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for alloy in alloys %}
+                <tr data-alloy-row data-search-text="{{ alloy.name }} {{ alloy.indian_designation }} {{ alloy.international_designations }} {{ alloy.family }}">
+                    <td class="alloy-row-number">{{ loop.index }}</td>
+                    <th scope="row"><a href="/alloys/{{ alloy.slug }}/">{{ alloy.name }}</a></th>
+                    <td>{{ alloy.indian_designation }}</td>
+                    <td>{{ alloy.international_designations }}</td>
+                    <td>{{ alloy.family }}</td>
+                    <td class="alloy-citations">
+                        {% for source_id in alloy.source_ids_list %}
+                        <a href="#alloy-source-{{ source_id }}" aria-label="Reference {{ source_numbers[source_id] }}">[{{ source_numbers[source_id] }}]</a>{% if not loop.last %} {% endif %}
+                        {% endfor %}
+                    </td>
+                </tr>
+                {% endfor %}
+                <tr id="alloy-no-results" hidden><td colspan="6">No matching alloys found. Try a different name, designation, or family.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<details id="alloy-source-references" class="alloy-sources">
+    <summary data-i18n-key="Sources ({count})" data-i18n-count="{{ sources|length }}">Sources ({{ sources|length }})</summary>
+    <ol>
+        {% for source in sources %}
+        <li id="alloy-source-{{ source.id }}"><span class="source-number">[{{ source.number }}]</span> <a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.title }}</a>{% if source.notes %}<span class="source-note">{{ source.notes }}</span>{% endif %}</li>
+        {% endfor %}
+    </ol>
+</details>
+<script defer src="/static/alloy_catalog.js"></script>

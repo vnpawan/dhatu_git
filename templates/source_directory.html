@@ -1,0 +1,18 @@
+<section class="home-tool-section source-directory-section" id="sources" data-page-section aria-labelledby="sources-section-title">
+    <header class="home-section-heading">
+        <p class="eyebrow">Traceable alloy references</p>
+        <h2 id="sources-section-title">Alloy designation sources</h2>
+        <p>Browse the citations used for Indian and international alloy designations and equivalency notes. Some also support composition or property summaries; confirm each source’s scope, standard edition, and product condition before relying on any values.</p>
+    </header>
+    <details class="source-directory-disclosure">
+        <summary data-i18n-key="Browse all {count} alloy references" data-i18n-count="{{ source_directory|length }}">Browse all {{ source_directory|length }} alloy references</summary>
+        <ol class="source-directory-list">
+            {% for source in source_directory %}
+            <li class="source-directory-item" id="source-{{ source.id }}">
+                <a class="source-directory-link" href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.title }}</a>
+                {% if source.notes %}<p>{{ source.notes }}</p>{% endif %}
+            </li>
+            {% endfor %}
+        </ol>
+    </details>
+</section>

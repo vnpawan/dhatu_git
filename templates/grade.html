@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="intro" aria-labelledby="page-title">
+    <p class="eyebrow">Verified material grade</p>
+    <h1 id="page-title"><span data-i18n-ignore>{{ grade.name }}</span> <span>Material Properties</span></h1>
+    <p class="lead" data-i18n-key="Grade data verified on {date}." data-i18n-date="{{ grade.review_date }}">Grade data verified on {{ grade.review_date }}.</p>
+</section>
+<section class="reference-note">
+    <h2>Composition</h2>
+    <dl>{% for property, value in grade.composition.items() %}<dt>{{ property }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>
+    <h2>Mechanical properties</h2>
+    <dl>{% for property, value in grade.mechanical_properties.items() %}<dt>{{ property }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>
+    <h2>Typical uses</h2>
+    <p>{{ grade.typical_uses }}</p>
+    <h2>Equivalents</h2>
+    <p>{{ grade.equivalents }}</p>
+    <h2>Sources</h2>
+    <ul>{% for source in sources %}<li><a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.title }}</a></li>{% endfor %}</ul>
+    <p>Verify against the original material standard and consult a qualified engineer before lifting or structural use.</p>
+</section>
+{% endblock %}

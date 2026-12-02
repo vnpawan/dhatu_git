@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="intro" aria-labelledby="page-title">
+    <p class="eyebrow">Workbook format · demonstration only</p>
+    <h1 id="page-title">Sample workbook preview</h1>
+    <p class="lead">See the layout of a multi-sheet alloy and weight workbook. The quote summary is filterable and ready for you to build a PivotTable.</p>
+</section>
+
+<section class="workbook-sample-notice" aria-label="Sample workbook notice">
+    <p><strong>Sample workbook only.</strong> This is a dummy format preview, not a paid download; no payment is collected.</p>
+    <p>Prices are blank and no live market prices are included. Alloy values are owner-verified reference data, not design allowables; product form and condition can affect properties.</p>
+    <a class="calculate-button" href="/downloads/dhatu-sample-alloy-workbook.xlsx" download>Download sample workbook (.xlsx)</a>
+</section>
+
+<section class="workbook-sheet-list" aria-labelledby="workbook-sheets-title">
+    <h2 id="workbook-sheets-title">Workbook sheets</h2>
+    <ul>
+        {% for sheet in workbook_sheets %}
+        <li><strong>{{ sheet.name }}</strong> — {{ sheet.description }}</li>
+        {% endfor %}
+    </ul>
+</section>
+
+{% for sheet in workbook_sheets %}
+<section class="workbook-sheet-preview" aria-labelledby="sheet-title-{{ loop.index }}">
+    <header>
+        <p class="eyebrow">Sheet {{ loop.index }}</p>
+        <h2 id="sheet-title-{{ loop.index }}">{{ sheet.name }}</h2>
+        <p>{{ sheet.description }}</p>
+    </header>
+    <div class="alloy-table-scroll workbook-table-scroll" role="region" aria-label="{{ sheet.name }} worksheet sample; scroll horizontally to see all columns" tabindex="0">
+        <table class="workbook-preview-table">
+            <thead>
+                <tr>{% for header in sheet.headers %}<th scope="col">{{ header }}</th>{% endfor %}</tr>
+            </thead>
+            <tbody>
+                {% for row in sheet.rows %}
+                <tr>{% for value in row %}<td><span data-i18n-ignore>{{ value if value is not none else "" }}</span></td>{% endfor %}</tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endfor %}
+
+<p class="home-route-links"><a href="/">Return to Dhatu home</a></p>
+{% endblock %}

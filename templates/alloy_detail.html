@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block content %}
+<p class="breadcrumbs"><a href="/alloys/">All alloy references</a> / <span data-i18n-ignore>{{ alloy.name }}</span></p>
+<section class="intro" aria-labelledby="page-title">
+    <p class="eyebrow"><span data-i18n-ignore>{{ alloy.family }}</span></p>
+    <h1 id="page-title" data-i18n-ignore>{{ alloy.name }}</h1>
+    <p class="lead">Designation equivalents and typical properties for comparison. Product form, condition, and governing standard can affect the applicable values.</p>
+</section>
+
+<aside class="alloy-review-note" aria-label="Reference data note">
+    <strong>Owner-verified reference data.</strong>
+    <p>These are general reference values, not design allowables, mill certificates, or guaranteed equivalents. Alloy properties can change with standard edition, heat treatment, temper, section size, and test method.</p>
+</aside>
+
+<section class="alloy-picker" aria-labelledby="alloy-picker-title">
+    <h2 id="alloy-picker-title">Choose another alloy</h2>
+    <label for="alloy-select">Select an alloy or material</label>
+    <select id="alloy-select">
+        <option value="">Choose an alloy…</option>
+        {% for option in alloys %}
+        <option value="/alloys/{{ option.slug }}/"{% if option.slug == alloy.slug %} selected{% endif %}>{{ option.name }} — {{ option.family }}</option>
+        {% endfor %}
+    </select>
+</section>
+
+<section class="alloy-detail-card" aria-labelledby="designation-title">
+    <h2 id="designation-title">Indian and international designations</h2>
+    <dl class="alloy-properties">
+        <dt>Indian designation / standard</dt>
+        <dd>{{ alloy.indian_designation }}</dd>
+        <dt>International equivalents and synonyms</dt>
+        <dd>{{ alloy.international_designations }}</dd>
+    </dl>
+</section>
+
+<section class="alloy-detail-card" aria-labelledby="composition-title">
+    <h2 id="composition-title">General composition</h2>
+    <table class="property-table">
+        <thead><tr><th scope="col">Element</th><th scope="col">Typical composition / note</th></tr></thead>
+        <tbody>
+            {% for element, value in alloy.composition.items() %}
+            <tr><th scope="row">{{ element }}</th><td>{{ value }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<section class="alloy-detail-card" aria-labelledby="physical-title">
+    <h2 id="physical-title">Physical properties</h2>
+    <table class="property-table">
+        <thead><tr><th scope="col">Property</th><th scope="col">Typical value / note</th></tr></thead>
+        <tbody>
+            <tr><th scope="row">Density</th><td>{{ "%.0f"|format(alloy.density_kg_m3) }} kg/m³ (nominal calculator value)</td></tr>
+            {% for property_name, value in alloy.physical_properties.items() if property_name|lower != "density" %}
+            <tr><th scope="row">{{ property_name }}</th><td>{{ value }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<section class="alloy-detail-card" aria-labelledby="mechanical-title">
+    <h2 id="mechanical-title">Mechanical properties</h2>
+    <table class="property-table">
+        <thead><tr><th scope="col">Property</th><th scope="col">Typical value / note</th></tr></thead>
+        <tbody>
+            {% for property_name, value in alloy.mechanical_properties.items() %}
+            <tr><th scope="row">{{ property_name }}</th><td>{{ value }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<section class="alloy-detail-card" aria-labelledby="other-properties-title">
+    <h2 id="other-properties-title">Other properties and applications</h2>
+    <dl class="alloy-properties">
+        <dt>Magnetic properties</dt>
+        <dd>{{ alloy.magnetic_properties }}</dd>
+        <dt>Electrical properties</dt>
+        <dd>{{ alloy.electrical_properties }}</dd>
+        <dt>Known applications</dt>
+        <dd>{{ alloy.applications }}</dd>
+    </dl>
+</section>
+
+<section class="related-links" aria-labelledby="calculator-links-title">
+    <h2 id="calculator-links-title">Use this material in a weight calculator</h2>
+    <ul>
+        {% for link in alloy.calculator_links %}
+        <li><a href="{{ link.url }}">{{ link.shape.name }} calculator</a></li>
+        {% endfor %}
+    </ul>
+</section>
+
+<section class="alloy-sources" aria-labelledby="alloy-sources-title">
+    <h2 id="alloy-sources-title">Sources</h2>
+    <ol>
+        {% for source in sources %}
+        <li><span class="source-number">[{{ source.number }}]</span> <a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.title }}</a>{% if source.notes %}<span class="source-note">{{ source.notes }}</span>{% endif %}</li>
+        {% endfor %}
+    </ol>
+</section>
+<p class="review-date">Owner-verified on {{ alloy.review_date }}.</p>
+<script defer src="/static/alloy_catalog.js"></script>
+{% endblock %}

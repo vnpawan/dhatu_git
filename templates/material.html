@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="intro" aria-labelledby="page-title">
+    <p class="eyebrow">Material reference</p>
+    <h1 id="page-title"><span data-i18n-ignore>{{ material.name }}</span> <span>Material Data</span></h1>
+    <p class="lead" data-i18n-key="Density reference and calculator links for {material}." data-i18n-material="{{ material.name }}">Density reference and calculator links for {{ material.name }}.</p>
+</section>
+<section class="reference-note">
+    <h2>Density and notes</h2>
+    <p>Starting density: <strong>{{ "{:,.0f}".format(material.density_kg_m3|int) }} kg/m³</strong> ({{ density_g_cm3 }} g/cm³).</p>
+    <p>{{ material.notes }}</p>
+    <details class="reference-sources-disclosure">
+        <summary data-i18n-key="Sources ({count})" data-i18n-count="{{ sources|length }}">Sources ({{ sources|length }})</summary>
+        <ul>
+        {% for source in sources %}
+        <li><a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.title }}</a> — {{ source.notes }}</li>
+        {% endfor %}
+        </ul>
+    </details>
+    <p>Density varies with alloy composition, grade, and product condition; use the relevant material standard for engineering work.</p>
+</section>
+<section class="related-links" aria-labelledby="calculator-links-title">
+    <h2 id="calculator-links-title"><span data-i18n-ignore>{{ material.name }}</span> <span>calculators</span></h2>
+    <ul>{% for link in calculator_links %}<li><a href="{{ link.url }}">{{ link.shape.name }} <span>weight calculator</span></a></li>{% endfor %}</ul>
+</section>
+{% endblock %}

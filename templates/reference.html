@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="intro" aria-labelledby="page-title">
+    <p class="eyebrow">Formula reference</p>
+    <h1 id="page-title">{{ shape.name }} <span>Weight Formula</span></h1>
+    <p class="lead">{{ shape.notes }}</p>
+</section>
+<section class="reference-note">
+    <h2>Formula</h2>
+    <p>{{ shape.formula_text }}</p>
+    <p>Dimensions are entered in millimetres and length in metres. Weight in kilograms = cross-sectional area in mm² × length in m × density in kg/m³ ÷ 1,000,000.</p>
+    <p>Formula reference last reviewed: {{ shape.review_date }}.</p>
+    <h2>Sources</h2>
+    <ul>
+        {% for source in sources %}
+        <li><a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.title }}</a> — {{ source.notes }}</li>
+        {% endfor %}
+    </ul>
+    <p>Results are theoretical and should be checked against the relevant product standard; this reference is not an engineering verification.</p>
+</section>
+<section class="related-links" aria-labelledby="related-title">
+    <h2 id="related-title">Use this formula</h2>
+    <ul>{% for link in calculator_links %}<li><a href="{{ link.url }}">{{ link.material.name }} {{ shape.name|lower }} calculator</a></li>{% endfor %}</ul>
+</section>
+{% endblock %}

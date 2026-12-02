@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="intro" aria-labelledby="page-title">
+    <p class="eyebrow">Alloy Compass · reference library</p>
+    <h1 id="page-title">Alloy Compass: Indian &amp; International Equivalents</h1>
+    <p class="lead" data-i18n-key="Compare {count} useful alloy and material references across {families} metal families. Equivalences are indicative, not certification." data-i18n-count="{{ alloys|length }}" data-i18n-families="{{ family_count }}">Compare {{ alloys|length }} useful alloy and material references across {{ family_count }} metal families. Equivalences are indicative, not certification.</p>
+</section>
+
+{% include "alloy_catalog_content.html" %}
+{% endblock %}

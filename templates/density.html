@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="intro" aria-labelledby="page-title">
+    <p class="eyebrow">Density reference</p>
+    <h1 id="page-title"><span data-i18n-ignore>{{ material.name }}</span> <span>Density</span></h1>
+    <p class="lead">A sourced starting value used for theoretical weight estimates.</p>
+</section>
+<section class="reference-note">
+    <h2>Reference value</h2>
+    <p><strong>{{ "{:,.0f}".format(material.density_kg_m3|int) }} kg/m³</strong> = {{ density_g_cm3 }} g/cm³.</p>
+    <p>{{ material.notes }} This value is not a grade-specific certification.</p>
+    <details class="reference-sources-disclosure">
+        <summary data-i18n-key="Sources ({count})" data-i18n-count="{{ sources|length }}">Sources ({{ sources|length }})</summary>
+        <ul>
+        {% for source in sources %}
+        <li><a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.title }}</a> — {{ source.notes }}</li>
+        {% endfor %}
+        </ul>
+    </details>
+    <p>Density depends on composition and temperature. Verify the applicable standard and consult a qualified engineer for lifting or structural use.</p>
+</section>
+<p><a href="/materials/{{ material.slug }}/"><span>More</span> <span data-i18n-ignore>{{ material.name }}</span> <span>material data</span></a></p>
+{% endblock %}

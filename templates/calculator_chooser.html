@@ -1,0 +1,33 @@
+<section class="home-chooser calculator-card" aria-labelledby="chooser-title">
+    <div class="section-heading">
+        <h3 id="chooser-title">Start with two choices</h3>
+        <p>Pick the family and shape to open the calculation sheet.</p>
+    </div>
+    <div class="field-grid">
+        <label class="field" for="alloy-family">
+            <span>Alloy family</span>
+            <select id="alloy-family" name="alloy_family">
+                <option value="" selected>Choose an alloy family</option>
+                {% for family in alloy_families %}
+                <option value="{{ family.name }}" data-material-slug="{{ family.default_material_slug }}" data-i18n-key="Family option: {family} ({count} materials)" data-i18n-family="{{ family.name }}" data-i18n-count="{{ family.material_count }}">{{ family.name }} ({{ family.material_count }} materials)</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="field" for="object-shape">
+            <span>Type of object</span>
+            <select id="object-shape" name="shape">
+                <option value="" selected>Choose an object type</option>
+                {% for shape in shapes %}
+                <option value="{{ shape.slug }}">{{ shape.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+    </div>
+    <p class="chooser-status" id="chooser-status" role="status" aria-live="polite">Choose an alloy family and object type to continue.</p>
+    <p class="field-help">The next page lets you select a specific alloy from the chosen family. All calculations run in this browser.</p>
+</section>
+
+<div class="calculator-home-notes">
+    <a href="/alloys/">Browse {{ alloy_count }} alloy references <span aria-hidden="true">→</span></a>
+    <a href="/reference/formulas/">Review shape formulas <span aria-hidden="true">→</span></a>
+</div>
