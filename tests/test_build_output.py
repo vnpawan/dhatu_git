@@ -49,14 +49,41 @@ class StaticBuildOutputTests(unittest.TestCase):
         ]
         embed_pages = list((DIST_DIR / "embed").rglob("index.html"))
 
-        self.assertEqual(len(urls), 1777)
+        self.assertEqual(len(urls), 1779)
         self.assertEqual(len(embed_pages), 1280)
         self.assertFalse(any("/embed/" in url for url in urls))
         self.assertFalse((DIST_DIR / "grades").exists())
         self.assertTrue(all(url.startswith("https://dhatu.org.in/") for url in urls))
         self.assertIn("https://dhatu.org.in/", urls)
+        self.assertIn("https://dhatu.org.in/terms/", urls)
+        self.assertIn("https://dhatu.org.in/privacy/", urls)
         self.assertIn("Sitemap: https://dhatu.org.in/sitemap.xml", (DIST_DIR / "robots.txt").read_text())
         self.assertIn('rel="canonical" href="https://dhatu.org.in/"', (DIST_DIR / "index.html").read_text())
+
+    def test_terms_and_privacy_pages_are_generated_and_linked_in_the_footer(self):
+        terms = DIST_DIR / "terms" / "index.html"
+        privacy = DIST_DIR / "privacy" / "index.html"
+        home_page = (DIST_DIR / "index.html").read_text(encoding="utf-8")
+        calculator_page = (
+            DIST_DIR / "calculators" / "round-bar" / "carbon-steel" / "index.html"
+        ).read_text(encoding="utf-8")
+
+        self.assertTrue(terms.is_file())
+        self.assertTrue(privacy.is_file())
+        for page in (home_page, calculator_page):
+            self.assertIn('href="/terms/"', page)
+            self.assertIn('href="/privacy/"', page)
+
+        terms_content = terms.read_text(encoding="utf-8")
+        self.assertIn("Terms of Use", terms_content)
+        self.assertIn("theoretical estimates", terms_content)
+        self.assertIn("corrections@dhatu.org.in", terms_content)
+
+        privacy_content = privacy.read_text(encoding="utf-8")
+        self.assertIn("Privacy Policy", privacy_content)
+        self.assertIn("browser storage", privacy_content)
+        self.assertIn("Cloudflare", privacy_content)
+        self.assertIn("WhatsApp", privacy_content)
 
     def test_language_selector_and_translations_are_generated_site_wide(self):
         pages = (

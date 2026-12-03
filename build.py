@@ -305,6 +305,93 @@ def main() -> int:
             )
         )
 
+    legal_documents = (
+        {
+            "path": Path("terms") / "index.html",
+            "title": "Terms of Use",
+            "description": "Terms for using Dhatu's metal weight calculators and reference information.",
+            "intro": "By using Dhatu, you agree to these terms. If you do not agree, do not use the site.",
+            "sections": [
+                {
+                    "heading": "Informational and theoretical estimates",
+                    "paragraphs": [
+                        "Dhatu provides theoretical metal-weight calculations and general alloy and material references for information only. Results depend on the dimensions and density values entered or selected and on the formulas and assumptions shown on the site.",
+                        "Actual weight and material properties can differ because of tolerances, product form, grade, condition, manufacturing, and applicable standards. Verify all inputs and results against authoritative specifications and qualified engineering judgement before purchasing, manufacturing, designing, or making safety-critical decisions. Dhatu is not a substitute for professional engineering advice, certified material records, or mill certificates.",
+                    ],
+                },
+                {
+                    "heading": "No warranty; limitation of liability",
+                    "paragraphs": [
+                        "The site and its content are provided on an “as is” and “as available” basis, without warranties to the fullest extent permitted by applicable law. Dhatu and its owner do not warrant that calculations, reference data, external links, or site availability will be accurate, complete, uninterrupted, or suitable for a particular purpose.",
+                        "To the fullest extent permitted by applicable law, Dhatu and its owner disclaim liability for loss or damage arising from use of, reliance on, or inability to use the site or its information. Nothing in these terms excludes liability or rights that applicable law does not allow to be excluded.",
+                    ],
+                },
+                {
+                    "heading": "Your use of the site",
+                    "paragraphs": [
+                        "You are responsible for checking data and calculations before relying on them. Do not misuse the site, interfere with its operation, or use it in a way that violates applicable law. Source links lead to third-party material; those providers control their own content and services.",
+                    ],
+                },
+                {
+                    "heading": "Changes and contact",
+                    "paragraphs": [
+                        "Dhatu may update these terms or site content as the project changes. The version displayed here applies from its stated update date. Contact us with questions or correction requests.",
+                    ],
+                },
+            ],
+        },
+        {
+            "path": Path("privacy") / "index.html",
+            "title": "Privacy Policy",
+            "description": "How Dhatu handles browser-stored calculator choices, share links, email, and site delivery data.",
+            "intro": "This policy describes information handled when you browse Dhatu and use its calculators and related tools.",
+            "sections": [
+                {
+                    "heading": "Calculations and browser storage",
+                    "paragraphs": [
+                        "Calculations, CSV exports, and quotation PDFs are generated in your browser; Dhatu does not submit calculator forms to an application server. If you choose to remember calculator inputs, dimensions, quantity, optional price per kilogram, and the selected output unit are saved in your browser's local storage. The job sheet is also saved there automatically and can include shapes, materials, dimensions, quantities, and optional prices. Your selected interface language is stored in the browser as well.",
+                        "This browser data stays in that browser profile until you remove it. Use the calculator's remember-inputs control, the job sheet's clear action, or your browser's site-data settings to remove saved values. Anyone with access to your device or browser profile may be able to see locally saved information.",
+                    ],
+                },
+                {
+                    "heading": "Share links and external services",
+                    "paragraphs": [
+                        "A calculator share link can contain the selected dimensions, quantity, output unit, and optional price per kilogram. Creating or copying the link is user initiated. If you open or share that link, its values may be visible to the recipient and may appear in browser history or be processed as part of the page request by the hosting provider. Do not include sensitive information in a share link.",
+                        "If you choose WhatsApp sharing, your browser opens WhatsApp with the estimate and share link. WhatsApp and other external services are governed by their own privacy terms. Dhatu does not receive a copy of messages you send through them.",
+                    ],
+                },
+                {
+                    "heading": "Hosting and technical information",
+                    "paragraphs": [
+                        "Dhatu is delivered as a static site through Cloudflare. Cloudflare may process technical information such as IP address, requested URLs, browser or device details, and diagnostic/security data to deliver and protect the service, according to its own terms, privacy policy, and configuration. Dhatu does not currently add an analytics or advertising tracking service. This does not mean that the hosting provider processes no request data.",
+                    ],
+                },
+                {
+                    "heading": "Email, links, and policy updates",
+                    "paragraphs": [
+                        "If you email corrections@dhatu.org.in, the information in your message and the contact details you provide will be handled to review and respond to your request. Do not send sensitive personal, customer, or confidential business information. Links to source references and other third-party sites are subject to those sites' own privacy practices.",
+                        "We may update this policy when the site or its services change. The latest version and update date will be posted here. Contact us with privacy questions or requests.",
+                    ],
+                },
+            ],
+        },
+    )
+    for document in legal_documents:
+        routes.append(
+            write_page(
+                template_environment,
+                "legal.html",
+                document["path"],
+                site_url,
+                title=document["title"],
+                description=document["description"],
+                page_class="legal-document-page",
+                intro=document["intro"],
+                sections=document["sections"],
+                last_updated="3 December 2026",
+            )
+        )
+
     job_config = {
         "shapes": [
             {

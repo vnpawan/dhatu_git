@@ -57,17 +57,28 @@ Find the computer's private Wi-Fi IP address in its network settings, then open 
 
 Dhatu is a static site: it has no application server, database, accounts, or payment endpoint, which removes many common server-side attack surfaces. That does **not** make it impossible to hack. A public GitHub repository exposes its committed source and data; every deployed page, JavaScript file, and workbook is also public and can be inspected or copied. A compromised GitHub account/repository, build dependency, Cloudflare account, DNS configuration, or deployment pipeline could still change what visitors receive. Never commit passwords, API keys, private verification workbooks, or customer data.
 
-The Cloudflare Pages `_headers` file adds a same-origin Content Security Policy and basic browser security headers; it intentionally allows the generated `/embed/` calculators to be framed by other sites. Inline styles are allowed for the scroll-responsive hexagon effect, while executable scripts remain same-origin only. Cloudflare response headers reduce some browser-side risks but cannot prevent account takeover, malicious commits, software supply-chain issues, data copying, or every browser vulnerability. GitHub Pages does not process Cloudflare's `_headers` file; if deploying through Cloudflare Pages connected to GitHub, review the deployed response headers and keep the embed behavior working.
+The generated `_headers` file adds a same-origin Content Security Policy and basic browser security headers; it intentionally allows the generated `/embed/` calculators to be framed by other sites. Inline styles are allowed for the scroll-responsive hexagon effect, while executable scripts remain same-origin only. Cloudflare response headers reduce some browser-side risks but cannot prevent account takeover, malicious commits, software supply-chain issues, data copying, or every browser vulnerability. Cloudflare Workers static assets support `_headers`; after deployment, review the response headers and keep the embed behavior working.
 
 The source catalog has been owner-verified and no longer carries pending-review labels. Values are still general references, not mill certificates, guaranteed substitutions, or engineering design allowables; use the specified product standard and qualified engineering judgement for design decisions. The site contact is `corrections@dhatu.org.in`. Enable multi-factor authentication on GitHub and Cloudflare, protect the production branch, limit deployment permissions, keep build dependencies current, and check that no secrets are present in repository history. Fluent speakers should review translations before publication.
 
-## GitHub and Cloudflare Pages
+## Terms of Use and Privacy Policy
 
-The repository is ready to build as a static Cloudflare Pages site. `.gitignore` excludes the local `.venv/`, Python caches, and generated `dist/`; Cloudflare generates `dist/` during deployment from the tracked source files. `.python-version` pins Python 3.12, which Cloudflare Pages supports for its build image ([version guidance](https://developers.cloudflare.com/pages/configuration/build-image/)). `.github/workflows/validate.yml` runs data validation, tests, and a production-URL build for pushes and pull requests.
+The build generates `/terms/` and `/privacy/` as standalone pages and links them from the shared site footer. The policy text describes the current browser-local calculator and job-sheet storage, user-initiated sharing, correction emails, and Cloudflare static hosting. Review and update it if the site's data handling or hosting changes; consider qualified legal review for requirements specific to your business and applicable law.
 
-To upload the project, create an empty GitHub repository, then from this project directory initialize Git if needed, add the repository as `origin`, and push the `main` branch. Do not add credentials, private data, or `.venv/`. GitHub Actions will run the checked-in validation workflow; no deployment secret is required for that workflow.
+## GitHub and Cloudflare Workers
 
-In Cloudflare, create a Pages project connected to that GitHub repository and set the production branch to `main`. Use build command `python3 -m pip install -r requirements.txt && python3 build.py`, build output directory `dist`, and Python version `3.12` (also recorded in `.python-version`). For the custom domain, add `dhatu.org.in` in the Pages project’s custom-domain settings and follow the DNS instructions Cloudflare presents. This repository does not change DNS, create a Pages project, or deploy the site; confirm the first deployment, HTTPS, canonical URLs, sitemap, and response headers in Cloudflare before announcing the site.
+The public GitHub repository is `https://github.com/vnpawan/dhatu_git`. `.gitignore` excludes the local `.venv/`, Wrangler state, Python caches, and generated `dist/`. `.github/workflows/validate.yml` runs data validation, tests, and a build for pushes and pull requests; it does not deploy the site. Never commit credentials, private data, or `.venv/`.
+
+The root `wrangler.jsonc` targets the existing `dhatu-site` Worker and publishes static assets from `dist/`. To update it manually from this project directory, validate and build first, then deploy:
+
+```bash
+.venv/bin/python validate.py
+.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python build.py
+npx wrangler deploy
+```
+
+Wrangler may ask you to authenticate in a browser the first time. A GitHub push alone does not deploy the Worker unless a separate Workers Builds pipeline has been configured; if using one, set its build command to `python3 -m pip install -r requirements.txt && python3 build.py` and its deploy command to `npx wrangler deploy`, from the repository root. Redeploying the existing Worker does not change DNS; confirm the updated site and response headers at its live domain after deployment.
 
 ## Source data
 
@@ -79,7 +90,7 @@ Open `/alloys/` in the generated site to search and compare the 160 entries, the
 
 Run `.venv/bin/python validate.py` to check the CSV files without building the site. Invalid or missing values stop the build with a row-specific message. Run `.venv/bin/python -m unittest discover -s tests -v` for validation and formula regression tests; the JavaScript formula tests use macOS `osascript` and are skipped where that runtime is unavailable.
 
-The build defaults canonical URLs, sitemap entries, and `robots.txt` to `https://dhatu.org.in`. Override `SITE_URL` only when intentionally building for a different hostname, such as a local-only test build. The domain and hosting still need to be attached to a Cloudflare Pages project by the owner.
+The build defaults canonical URLs, sitemap entries, and `robots.txt` to `https://dhatu.org.in`. Override `SITE_URL` only when intentionally building for a different hostname, such as a local-only test build. The Wrangler configuration deploys the static output to the existing `dhatu-site` Worker; custom-domain routing remains managed in Cloudflare and is not changed by a normal deploy.
 
 ## Calculator embeds
 
