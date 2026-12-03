@@ -241,6 +241,19 @@
         return output;
     }
 
+    function isAppleTouchDevice() {
+        const deviceNavigator = window.navigator;
+        if (!deviceNavigator) {
+            return false;
+        }
+        return /iPhone|iPad|iPod/i.test(deviceNavigator.userAgent || "")
+            || (deviceNavigator.platform === "MacIntel" && deviceNavigator.maxTouchPoints > 1);
+    }
+
+    function revokeAfterDelay(url) {
+        window.setTimeout(() => window.URL.revokeObjectURL(url), 60000);
+    }
+
     function downloadPdf(quotation, filename) {
         const pdf = createPdf(quotation);
         const bytes = new Uint8Array(pdf.length);
@@ -248,7 +261,33 @@
             bytes[index] = pdf.charCodeAt(index);
         }
         const blob = new Blob([bytes], { type: "application/pdf" });
+        const deviceNavigator = window.navigator;
+        const file = typeof window.File === "function"
+            ? new window.File([blob], filename, { type: "application/pdf" })
+            : null;
+        if (
+            isAppleTouchDevice()
+            && file
+            && typeof deviceNavigator.canShare === "function"
+            && typeof deviceNavigator.share === "function"
+        ) {
+            try {
+                if (deviceNavigator.canShare({ files: [file] })) {
+                    return Promise.resolve(deviceNavigator.share({ files: [file], title: "Dhatu quotation" }))
+                        .then(() => "shared");
+                }
+            } catch (error) {
+                // Continue to the browser-based fallback if native sharing is unavailable.
+            }
+        }
         const url = window.URL.createObjectURL(blob);
+        if (isAppleTouchDevice() && typeof window.open === "function") {
+            const preview = window.open(url, "_blank");
+            if (preview) {
+                revokeAfterDelay(url);
+                return "opened";
+            }
+        }
         const link = document.createElement("a");
         link.href = url;
         link.download = filename;
@@ -258,9 +297,9 @@
             link.click();
         } finally {
             link.remove();
-            window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+            revokeAfterDelay(url);
         }
-        return filename;
+        return "downloaded";
     }
 
     window.DhatuQuotationPdf = { createPdf, downloadPdf };

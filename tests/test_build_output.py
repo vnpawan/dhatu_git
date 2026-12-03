@@ -155,6 +155,33 @@ class StaticBuildOutputTests(unittest.TestCase):
             )
         )
 
+    @unittest.skipUnless(JAVASCRIPT_RUNNER, "JavaScriptCore command line is unavailable")
+    def test_download_status_messages_translate_in_all_languages(self):
+        source = (PROJECT_ROOT / "static" / "i18n.js").read_text(encoding="utf-8")
+        script = (
+            "const language = {value: 'en', addEventListener: function (name, handler) { this.change = handler; }};"
+            "const document = {body: {querySelectorAll: function () { return []; }}, documentElement: {lang: 'en'}, "
+            "querySelectorAll: function () { return [language]; }, createTreeWalker: function () { return {nextNode: function () { return null; }}; }, dispatchEvent: function () {}};"
+            "const window = {localStorage: {getItem: function () { return 'en'; }, setItem: function () {}}};"
+            "const NodeFilter = {SHOW_TEXT: 4}; function CustomEvent() {}"
+            f"Function('document', 'window', 'NodeFilter', 'CustomEvent', {json.dumps(source)})(document, window, NodeFilter, CustomEvent);"
+            "JSON.stringify(['en','hi','kn','ta','bn','mr','gu','te','ur','pa'].map(function (code) { language.value = code; language.change(); "
+            "return [code, window.dhatuTranslate('CSV download started.'), window.dhatuTranslate('Choose Save to Files from the share menu to save the PDF.')]; }));"
+        )
+        process = subprocess.run(
+            [JAVASCRIPT_RUNNER, "-l", "JavaScript", "-e", script],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+        translations = json.loads(process.stdout)
+        self.assertEqual([item[0] for item in translations], ["en", "hi", "kn", "ta", "bn", "mr", "gu", "te", "ur", "pa"])
+        self.assertTrue(all(item[1] != "CSV download started." for item in translations[1:]))
+        self.assertTrue(
+            all(item[2] != "Choose Save to Files from the share menu to save the PDF." for item in translations[1:])
+        )
+
     def test_sample_workbook_preview_and_download_have_expected_sheets(self):
         preview = (DIST_DIR / "workbook-preview" / "index.html").read_text(encoding="utf-8")
         self.assertIn("This is a dummy format preview, not a paid download", preview)
@@ -669,6 +696,14 @@ class StaticBuildOutputTests(unittest.TestCase):
         self.assertIn('window.DhatuQuotationPdf.downloadPdf(quotation, "dhatu-quotation.pdf")', calculator_script)
         self.assertIn('setTranslatedText(status, "Could not download quotation PDF.', calculator_script)
 
+    def test_csv_download_reports_its_own_status(self):
+        calculator_script = (DIST_DIR / "static" / "calc.js").read_text(encoding="utf-8")
+        csv_handler = calculator_script.split('downloadButton.addEventListener("click"', 1)[1].split(
+            'pdfButton.addEventListener("click"', 1
+        )[0]
+
+        self.assertIn('setTranslatedText(status, "CSV download started.")', csv_handler)
+
     @unittest.skipUnless(JAVASCRIPT_RUNNER, "JavaScriptCore command line is unavailable")
     def test_quotation_pdf_contains_table_sources_and_disclaimer(self):
         source = (PROJECT_ROOT / "static" / "quotation_pdf.js").read_text(encoding="utf-8")
@@ -717,6 +752,53 @@ class StaticBuildOutputTests(unittest.TestCase):
             json.loads(process.stdout),
             ["application/pdf", "%PDF-1.4", "dhatu-quotation.pdf", "blob:quotation", True, True, True],
         )
+
+    @unittest.skipUnless(JAVASCRIPT_RUNNER, "JavaScriptCore command line is unavailable")
+    def test_quotation_pdf_uses_native_file_sharing_when_available(self):
+        source = (PROJECT_ROOT / "static" / "quotation_pdf.js").read_text(encoding="utf-8")
+        script = (
+            "let sharedFile = null; let objectUrlCreated = false;"
+            "function Blob(parts, options) { this.parts = parts; this.type = options.type; }"
+            "function File(parts, name, options) { this.parts = parts; this.name = name; this.type = options.type; }"
+            "const navigator = {userAgent: 'iPhone', canShare: function (data) { return data.files[0].type === 'application/pdf'; }, "
+            "share: function (data) { sharedFile = data.files[0]; return Promise.resolve(); }};"
+            "const window = {File: File, navigator: navigator, URL: {createObjectURL: function () { objectUrlCreated = true; return 'blob:quotation'; }}, "
+            "setTimeout: function () {}};"
+            "const document = {body: {append: function () {}}, createElement: function () { return {style: {}, click: function () {}, remove: function () {}}; }};"
+            f"Function('window', 'document', 'Blob', {json.dumps(source)})(window, document, Blob);"
+            "const result = window.DhatuQuotationPdf.downloadPdf({rows: [], sources: [], totalWeight: '0 kg', disclaimer: 'Verify before use.'}, 'dhatu-quotation.pdf');"
+            "JSON.stringify([sharedFile && sharedFile.name, sharedFile && sharedFile.type, objectUrlCreated, typeof result.then]);"
+        )
+        process = subprocess.run(
+            [JAVASCRIPT_RUNNER, "-l", "JavaScript", "-e", script],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+        self.assertEqual(json.loads(process.stdout), ["dhatu-quotation.pdf", "application/pdf", False, "function"])
+
+    @unittest.skipUnless(JAVASCRIPT_RUNNER, "JavaScriptCore command line is unavailable")
+    def test_quotation_pdf_opens_in_ios_preview_when_file_sharing_is_unavailable(self):
+        source = (PROJECT_ROOT / "static" / "quotation_pdf.js").read_text(encoding="utf-8")
+        script = (
+            "let openedUrl = null; let clicked = false;"
+            "function Blob(parts, options) { this.parts = parts; this.type = options.type; }"
+            "const window = {navigator: {userAgent: 'iPhone'}, URL: {createObjectURL: function () { return 'blob:quotation'; }, revokeObjectURL: function () {}}, "
+            "open: function (url, target) { openedUrl = [url, target]; return {}; }, setTimeout: function () {}};"
+            "const document = {body: {append: function () {}}, createElement: function () { return {style: {}, click: function () { clicked = true; }, remove: function () {}}; }};"
+            f"Function('window', 'document', 'Blob', {json.dumps(source)})(window, document, Blob);"
+            "const result = window.DhatuQuotationPdf.downloadPdf({rows: [], sources: [], totalWeight: '0 kg', disclaimer: 'Verify before use.'}, 'dhatu-quotation.pdf');"
+            "JSON.stringify([result, openedUrl, clicked]);"
+        )
+        process = subprocess.run(
+            [JAVASCRIPT_RUNNER, "-l", "JavaScript", "-e", script],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+        self.assertEqual(json.loads(process.stdout), ["opened", ["blob:quotation", "_blank"], False])
 
     def test_job_sheet_print_hides_everything_except_job_content(self):
         stylesheet = (DIST_DIR / "static" / "style.css").read_text(encoding="utf-8")

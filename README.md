@@ -69,7 +69,7 @@ The build generates `/terms/` and `/privacy/` as standalone pages and links them
 
 The public GitHub repository is `https://github.com/vnpawan/dhatu_git`. `.gitignore` excludes the local `.venv/`, Wrangler state, Python caches, and generated `dist/`. `.github/workflows/validate.yml` runs data validation, tests, and a build for pushes and pull requests; it does not deploy the site. Never commit credentials, private data, or `.venv/`.
 
-The root `wrangler.jsonc` targets the existing `dhatu-site` Worker and publishes static assets from `dist/`. To update it manually from this project directory, validate and build first, then deploy:
+The generated output directory `dist` is the website artifact; the root `wrangler.jsonc` targets the existing `dhatu-site` Worker and publishes its static assets. To update it manually from this project directory, validate and build first, then deploy:
 
 ```bash
 .venv/bin/python validate.py

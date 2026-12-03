@@ -786,8 +786,9 @@
             link.download = "steel-job-sheet.csv";
             document.body.append(link);
             link.click();
+            setTranslatedText(status, "CSV download started.");
             link.remove();
-            window.URL.revokeObjectURL(url);
+            window.setTimeout(() => window.URL.revokeObjectURL(url), 60000);
         });
         pdfButton.addEventListener("click", function () {
             const selectedSources = [];
@@ -825,8 +826,24 @@
                 disclaimer: document.querySelector(".quotation-disclaimer").textContent,
             };
             try {
-                window.DhatuQuotationPdf.downloadPdf(quotation, "dhatu-quotation.pdf");
-                setTranslatedText(status, "Quotation PDF download started.");
+                const downloadResult = window.DhatuQuotationPdf.downloadPdf(quotation, "dhatu-quotation.pdf");
+                if (downloadResult === "opened") {
+                    setTranslatedText(status, "PDF opened in a new tab; use Share to save it.");
+                } else if (downloadResult && typeof downloadResult.then === "function") {
+                    setTranslatedText(status, "Choose Save to Files from the share menu to save the PDF.");
+                    downloadResult.then(function () {
+                        setTranslatedText(status, "Quotation PDF shared or saved.");
+                    }).catch(function (error) {
+                        setTranslatedText(
+                            status,
+                            error && error.name === "AbortError"
+                                ? "PDF sharing was cancelled."
+                                : "Could not download quotation PDF. Try Print job sheet and choose Save as PDF."
+                        );
+                    });
+                } else {
+                    setTranslatedText(status, "Quotation PDF download started.");
+                }
             } catch (error) {
                 setTranslatedText(status, "Could not download quotation PDF. Try Print job sheet and choose Save as PDF.");
             }
