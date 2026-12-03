@@ -673,6 +673,21 @@ class StaticBuildOutputTests(unittest.TestCase):
 
         self.assertLess(job_sheet.index('class="job-totals"'), job_sheet.index('id="job-rows"'))
 
+    def test_job_sheet_shows_only_quotation_pdf_export(self):
+        pages = (
+            DIST_DIR / "job-sheet" / "index.html",
+            DIST_DIR / "index.html",
+        )
+
+        for page in pages:
+            with self.subTest(page=page):
+                content = page.read_text(encoding="utf-8")
+                self.assertNotIn('id="job-print"', content)
+                self.assertNotIn('id="job-download-csv"', content)
+                self.assertIn('id="job-download-pdf"', content)
+                self.assertNotIn("Printing and CSV download happen only", content)
+                self.assertNotIn("printable or downloadable estimate", content)
+
     def test_job_sheet_is_branded_quotation_with_pdf_sources_and_disclaimer(self):
         job_sheet = (DIST_DIR / "job-sheet" / "index.html").read_text(encoding="utf-8")
 
@@ -696,13 +711,14 @@ class StaticBuildOutputTests(unittest.TestCase):
         self.assertIn('window.DhatuQuotationPdf.downloadPdf(quotation, "dhatu-quotation.pdf")', calculator_script)
         self.assertIn('setTranslatedText(status, "Could not download quotation PDF.', calculator_script)
 
-    def test_csv_download_reports_its_own_status(self):
+    def test_removed_job_sheet_export_actions_have_no_event_handlers(self):
         calculator_script = (DIST_DIR / "static" / "calc.js").read_text(encoding="utf-8")
-        csv_handler = calculator_script.split('downloadButton.addEventListener("click"', 1)[1].split(
-            'pdfButton.addEventListener("click"', 1
-        )[0]
 
-        self.assertIn('setTranslatedText(status, "CSV download started.")', csv_handler)
+        self.assertNotIn('document.getElementById("job-print")', calculator_script)
+        self.assertNotIn('document.getElementById("job-download-csv")', calculator_script)
+        self.assertNotIn('printButton.addEventListener("click"', calculator_script)
+        self.assertNotIn('downloadButton.addEventListener("click"', calculator_script)
+        self.assertIn('pdfButton.addEventListener("click"', calculator_script)
 
     @unittest.skipUnless(JAVASCRIPT_RUNNER, "JavaScriptCore command line is unavailable")
     def test_quotation_pdf_contains_table_sources_and_disclaimer(self):
@@ -800,16 +816,12 @@ class StaticBuildOutputTests(unittest.TestCase):
 
         self.assertEqual(json.loads(process.stdout), ["opened", ["blob:quotation", "_blank"], False])
 
-    def test_job_sheet_print_hides_everything_except_job_content(self):
-        stylesheet = (DIST_DIR / "static" / "style.css").read_text(encoding="utf-8")
+    def test_job_sheet_print_action_is_no_longer_wired(self):
         calculator_script = (DIST_DIR / "static" / "calc.js").read_text(encoding="utf-8")
 
-        self.assertIn('body.printing-job-sheet main > :not(#job-sheet)', stylesheet)
-        self.assertIn('body.printing-job-sheet #job-sheet > :not(.job-sheet)', stylesheet)
-        self.assertIn("body.printing-job-sheet .quotation-disclaimer", stylesheet)
-        self.assertNotIn('body.printing-job-sheet .job-sheet > :not(.job-totals):not(#job-rows)', stylesheet)
-        self.assertIn('body.classList.add("printing-job-sheet")', calculator_script)
-        self.assertIn('window.addEventListener("afterprint"', calculator_script)
+        self.assertNotIn('document.getElementById("job-print")', calculator_script)
+        self.assertNotIn('window.print()', calculator_script)
+        self.assertNotIn('window.addEventListener("afterprint"', calculator_script)
 
     def test_internal_html_links_resolve_to_generated_files(self):
         pages = list(DIST_DIR.rglob("*.html"))

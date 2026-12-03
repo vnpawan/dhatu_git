@@ -493,8 +493,6 @@
         const weightUnit = document.getElementById("job-weight-unit");
         const addButton = document.getElementById("job-add-row");
         const clearButton = document.getElementById("job-clear");
-        const printButton = document.getElementById("job-print");
-        const downloadButton = document.getElementById("job-download-csv");
         const pdfButton = document.getElementById("job-download-pdf");
         const totalWeight = document.getElementById("job-total-weight");
         const totalCostRow = document.getElementById("job-total-cost-row");
@@ -649,8 +647,6 @@
             totalWeight.textContent = `${formatWeight(convertWeightFromKg(totalWeightKg, weightUnit.value))} ${weightUnit.value}`;
             totalCostRow.hidden = pricedRows.length === 0;
             totalCost.textContent = costFormat.format(pricedTotal);
-            printButton.disabled = invalidRows > 0 || currentRows.length === 0;
-            downloadButton.disabled = invalidRows > 0 || currentRows.length === 0;
             pdfButton.disabled = invalidRows > 0 || currentRows.length === 0;
             if (!restoring) {
                 saveJobSheet();
@@ -766,30 +762,6 @@
         });
         weightUnit.addEventListener("change", updateJobSheet);
         document.addEventListener("dhatu-update-job-sheet", updateJobSheet);
-        window.addEventListener("afterprint", function () {
-            document.body.classList.remove("printing-job-sheet");
-        });
-        printButton.addEventListener("click", function () {
-            document.body.classList.add("printing-job-sheet");
-            window.print();
-        });
-        downloadButton.addEventListener("click", function () {
-            const csvRows = currentRows.map((row) => ({
-                ...row,
-                shapeName: row.shapeName,
-                materialName: row.materialName,
-            }));
-            const blob = new Blob([jobRowsToCsv(csvRows)], { type: "text/csv;charset=utf-8" });
-            const url = window.URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.href = url;
-            link.download = "steel-job-sheet.csv";
-            document.body.append(link);
-            link.click();
-            setTranslatedText(status, "CSV download started.");
-            link.remove();
-            window.setTimeout(() => window.URL.revokeObjectURL(url), 60000);
-        });
         pdfButton.addEventListener("click", function () {
             const selectedSources = [];
             const sourceNumbers = new Map();
@@ -838,14 +810,14 @@
                             status,
                             error && error.name === "AbortError"
                                 ? "PDF sharing was cancelled."
-                                : "Could not download quotation PDF. Try Print job sheet and choose Save as PDF."
+                                : "Could not download quotation PDF. Please try again."
                         );
                     });
                 } else {
                     setTranslatedText(status, "Quotation PDF download started.");
                 }
             } catch (error) {
-                setTranslatedText(status, "Could not download quotation PDF. Try Print job sheet and choose Save as PDF.");
+                setTranslatedText(status, "Could not download quotation PDF. Please try again.");
             }
         });
 

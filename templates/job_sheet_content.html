@@ -2,7 +2,7 @@
     <header class="home-section-heading">
         <p class="eyebrow">Browser-local job tool</p>
         <h2 id="job-sheet-section-title">Steel and Metal Job Sheet</h2>
-        <p>Add items to compare weights and prepare a printable or downloadable estimate.</p>
+        <p>Add items to compare weights and download a Dhatu-branded quotation PDF.</p>
     </header>
     <section class="job-sheet" aria-label="Multi-item job sheet" id="job-sheet-tool">
         <header class="quotation-masthead">
@@ -48,15 +48,13 @@
             </table>
         </div>
         <div class="job-actions job-export-actions">
-            <button type="button" class="secondary-button" id="job-print">Print job sheet</button>
-            <button type="button" class="secondary-button" id="job-download-csv">Download CSV</button>
             <button type="button" class="secondary-button" id="job-download-pdf">Download quotation PDF</button>
         </div>
         <p class="currency-note">Enter prices in the same currency. Items without a price are excluded from the cost total.</p>
         <p id="job-sheet-status" role="status" aria-live="polite">Items are saved only in this browser.</p>
         <p class="quotation-disclaimer" data-i18n-ignore><strong>Disclaimer:</strong> These are theoretical weight and optional price estimates, not an offer or engineering verification. Verify dimensions, material grade, density, quantity, pricing, and all technical requirements before use. Dhatu and its owner disclaim liability for loss or damage arising from use of this estimate, to the extent permitted by law.</p>
     </section>
-    <p class="privacy-note">The job sheet is stored in this browser only. Printing and CSV download happen only when you choose those actions.</p>
+    <p class="privacy-note">The job sheet is stored in this browser only. Download the quotation PDF when ready.</p>
     <p class="home-route-links"><a href="/job-sheet/">Open the standalone job sheet</a></p>
     <script id="job-sheet-config" type="application/json">{{ job_config|tojson }}</script>
 </section>
