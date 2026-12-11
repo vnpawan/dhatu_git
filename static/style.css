@@ -1727,6 +1727,10 @@ a:focus-visible {
     font-weight: 700;
 }
 
+.alloy-select-stage[hidden] {
+    display: none;
+}
+
 .alloy-picker select {
     width: min(100%, 42rem);
     min-height: 2.75rem;

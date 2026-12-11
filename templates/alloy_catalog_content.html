@@ -5,13 +5,22 @@
 
 <section class="alloy-picker" aria-labelledby="alloy-picker-title">
     <h2 id="alloy-picker-title">Open an alloy detail page</h2>
-    <label for="alloy-select">Select a precise alloy or material</label>
-    <select id="alloy-select">
-        <option value="">Choose an alloy…</option>
-        {% for alloy in alloys %}
-        <option value="/alloys/{{ alloy.slug }}/">{{ alloy.name }} — {{ alloy.family }}</option>
+    <label for="alloy-family-select" data-i18n-key="Alloy family">Alloy family</label>
+    <select id="alloy-family-select" aria-controls="alloy-select-stage">
+        <option value="" data-i18n-key="Choose an alloy family">Choose an alloy family</option>
+        {% for family in alloy_family_names %}
+        <option value="{{ family }}">{{ family }}</option>
         {% endfor %}
     </select>
+    <div id="alloy-select-stage" class="alloy-select-stage" hidden>
+        <label for="alloy-select" data-i18n-key="Select a precise alloy or material">Select a precise alloy or material</label>
+        <select id="alloy-select" disabled>
+            <option value="" data-i18n-key="Choose an alloy…">Choose an alloy…</option>
+            {% for alloy in alloys %}
+            <option value="/alloys/{{ alloy.slug }}/" data-family="{{ alloy.family }}">{{ alloy.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
     <p>Each detail page includes composition, physical and mechanical properties, magnetic/electrical notes, applications, and citations.</p>
     <p><a href="#alloy-source-references">Jump to all source references</a></p>
 </section>

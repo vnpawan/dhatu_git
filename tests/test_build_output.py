@@ -296,6 +296,69 @@ class StaticBuildOutputTests(unittest.TestCase):
         self.assertIn("Sources", detail)
         self.assertEqual(detail.count("<option value=\"/alloys/"), 160)
 
+    def test_alloy_picker_requires_family_before_showing_matching_alloys(self):
+        pages = (
+            DIST_DIR / "index.html",
+            DIST_DIR / "alloys" / "index.html",
+        )
+        expected_families = (
+            "Iron alloys",
+            "Copper alloys",
+            "Nickel alloys",
+            "Titanium alloys",
+            "Zirconium alloys",
+            "Cobalt alloys",
+            "Aluminium alloys",
+            "Magnesium alloys",
+            "Zinc alloys",
+        )
+
+        for page in pages:
+            with self.subTest(page=page):
+                content = page.read_text(encoding="utf-8")
+                self.assertIn('id="alloy-family-select"', content)
+                self.assertRegex(content, r'<div id="alloy-select-stage"[^>]*\shidden(?:\s|>)')
+                self.assertLess(content.index('id="alloy-family-select"'), content.index('id="alloy-select"'))
+                self.assertEqual(content.count('data-family="'), 160)
+                for family in expected_families:
+                    self.assertIn(f'value="{family}"', content)
+
+    @unittest.skipUnless(JAVASCRIPT_RUNNER, "JavaScriptCore command line is unavailable")
+    def test_alloy_picker_reveals_family_options_and_navigates_to_selected_alloy(self):
+        source = (PROJECT_ROOT / "static" / "alloy_catalog.js").read_text(encoding="utf-8")
+        script = (
+            "const handlers = {};"
+            "const family = {value: '', addEventListener: function (name, handler) { handlers.family = handler; }};"
+            "function makeOption(value, family) { return {value: value, dataset: {family: family}, "
+            "cloneNode: function () { return makeOption(value, family); }}; }"
+            "const options = [makeOption('', ''), makeOption('/alloys/steel/', 'Iron alloys'), "
+            "makeOption('/alloys/inconel/', 'Nickel alloys')];"
+            "const alloy = {value: '', options: options, disabled: true, "
+            "replaceChildren: function () { this.options = Array.from(arguments); this.value = ''; }, "
+            "addEventListener: function (name, handler) { handlers.alloy = handler; }};"
+            "const stage = {hidden: true}; const destination = {href: ''};"
+            "const elements = {'alloy-family-select': family, 'alloy-select': alloy, "
+            "'alloy-select-stage': stage, 'alloy-search': null};"
+            "const document = {addEventListener: function (name, handler) { handler(); }, "
+            "getElementById: function (id) { return elements[id] || null; }, querySelectorAll: function () { return []; }};"
+            f"Function('document', 'window', {json.dumps(source)})(document, {{location: {{assign: function (url) {{ destination.href = url; }}}}}});"
+            "const initialHidden = stage.hidden; family.value = 'Iron alloys'; handlers.family();"
+            "const ironState = [stage.hidden, alloy.disabled, alloy.options.map(function (option) { return option.value; })];"
+            "family.value = 'Nickel alloys'; handlers.family(); alloy.value = '/alloys/inconel/'; handlers.alloy();"
+            "JSON.stringify([initialHidden, ironState, stage.hidden, alloy.options.map(function (option) { return option.value; }), destination.href]);"
+        )
+        process = subprocess.run(
+            [JAVASCRIPT_RUNNER, "-l", "JavaScript", "-e", script],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+        self.assertEqual(
+            json.loads(process.stdout),
+            [True, [False, False, ["", "/alloys/steel/"]], False, ["", "/alloys/inconel/"], "/alloys/inconel/"],
+        )
+
     def test_industry_specific_alloys_generate_verified_catalog_and_calculator_pages(self):
         alloy_slugs = (
             "cm-247-lc",

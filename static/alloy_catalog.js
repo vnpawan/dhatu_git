@@ -4,8 +4,25 @@ document.addEventListener("DOMContentLoaded", () => {
         : message.replace(/\{([a-zA-Z0-9_]+)\}/g, (match, name) =>
             Object.prototype.hasOwnProperty.call(parameters, name) ? String(parameters[name]) : match
         );
+    const familySelect = document.getElementById("alloy-family-select");
+    const alloySelectStage = document.getElementById("alloy-select-stage");
     const alloySelect = document.getElementById("alloy-select");
-    if (alloySelect) {
+    if (familySelect && alloySelectStage && alloySelect) {
+        const alloyOptions = Array.from(alloySelect.options).filter((option) => option.dataset.family);
+        const alloyPlaceholder = alloySelect.options[0];
+
+        familySelect.addEventListener("change", () => {
+            const selectedFamily = familySelect.value;
+            const matchingOptions = alloyOptions.filter((option) => option.dataset.family === selectedFamily);
+            alloySelect.replaceChildren(
+                alloyPlaceholder.cloneNode(true),
+                ...matchingOptions.map((option) => option.cloneNode(true))
+            );
+
+            alloySelectStage.hidden = !selectedFamily || matchingOptions.length === 0;
+            alloySelect.disabled = alloySelectStage.hidden;
+        });
+
         alloySelect.addEventListener("change", () => {
             if (alloySelect.value) window.location.assign(alloySelect.value);
         });
